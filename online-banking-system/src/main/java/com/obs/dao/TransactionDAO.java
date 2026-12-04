@@ -1,0 +1,8 @@
+package com.obs.dao;
+import com.obs.model.Transaction; import java.math.BigDecimal; import java.sql.*; import java.time.LocalDateTime; import java.util.*;
+public class TransactionDAO {
+ public void insert(Connection c,int from,int to,BigDecimal amount,String type,String status,String desc)throws SQLException{String q="INSERT INTO transactions(from_account_id,to_account_id,amount,type,status,description) VALUES(?,?,?,?,?,?)";try(PreparedStatement p=c.prepareStatement(q)){p.setInt(1,from);p.setInt(2,to);p.setBigDecimal(3,amount);p.setString(4,type);p.setString(5,status);p.setString(6,desc);p.executeUpdate();}}
+ public List<Transaction> byUser(int uid)throws SQLException{return query("WHERE fa.user_id=? OR ta.user_id=?",uid,uid);}
+ public List<Transaction> all()throws SQLException{return query("",null,null);}
+ private List<Transaction> query(String where,Integer a,Integer b)throws SQLException{List<Transaction>x=new ArrayList<>();String q="SELECT t.id,fa.account_number from_account,ta.account_number to_account,t.amount,t.type,t.status,t.description,t.created_at FROM transactions t LEFT JOIN accounts fa ON fa.id=t.from_account_id LEFT JOIN accounts ta ON ta.id=t.to_account_id "+where+" ORDER BY t.created_at DESC";try(Connection c=ConnectionFactory.getConnection();PreparedStatement p=c.prepareStatement(q)){if(a!=null){p.setInt(1,a);p.setInt(2,b);}try(ResultSet r=p.executeQuery()){while(r.next()){Timestamp ts=r.getTimestamp("created_at");x.add(new Transaction(r.getLong("id"),r.getString("from_account"),r.getString("to_account"),r.getBigDecimal("amount"),r.getString("type"),r.getString("status"),r.getString("description"),ts.toLocalDateTime()));}}}return x;}
+}

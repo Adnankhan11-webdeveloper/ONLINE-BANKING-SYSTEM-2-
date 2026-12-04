@@ -1,0 +1,3 @@
+package com.obs.filter;
+import com.obs.model.User; import jakarta.servlet.*; import jakarta.servlet.annotation.WebFilter; import jakarta.servlet.http.*; import java.io.IOException;
+@WebFilter(urlPatterns={"/admin"}) public class AdminFilter implements Filter{public void doFilter(ServletRequest a,ServletResponse b,FilterChain c)throws IOException,ServletException{HttpServletRequest r=(HttpServletRequest)a;HttpServletResponse s=(HttpServletResponse)b;User u=(User)r.getSession().getAttribute("user");if(u==null||!"ADMIN".equals(u.getRole())){s.sendError(403,"Admin access required.");return;}c.doFilter(a,b);}}

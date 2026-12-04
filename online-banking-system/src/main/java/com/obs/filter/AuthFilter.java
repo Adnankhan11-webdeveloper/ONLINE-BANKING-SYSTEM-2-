@@ -1,0 +1,3 @@
+package com.obs.filter;
+import com.obs.model.User; import jakarta.servlet.*; import jakarta.servlet.annotation.WebFilter; import jakarta.servlet.http.*; import java.io.IOException;
+@WebFilter(urlPatterns={"/dashboard","/transfer","/history","/admin"}) public class AuthFilter implements Filter{public void doFilter(ServletRequest a,ServletResponse b,FilterChain c)throws IOException,ServletException{HttpServletRequest r=(HttpServletRequest)a;HttpServletResponse s=(HttpServletResponse)b;if(r.getSession().getAttribute("user")==null){s.sendRedirect(r.getContextPath()+"/login");return;}c.doFilter(a,b);}}
